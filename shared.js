@@ -67,9 +67,10 @@ function renderSidebar(activePage) {
         </div>
         <div class="nav-menu">
             ${pages.map(p => `
-                <div class="nav-item ${activePage === p.key ? 'active' : ''}" onclick="location.href='${p.file}'">
-                    <span class="nav-icon">${p.icon}</span>${p.label}
-                </div>`).join('')}
+    <div class="nav-item ${activePage === p.key ? 'active' : ''}" onclick="window.location.assign('./${p.file}')">
+        <span class="nav-icon">${p.icon}</span>${p.label}
+    </div>
+`).join('')}
         </div>
     </div>`;
 }
