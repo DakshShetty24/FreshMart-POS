@@ -53,7 +53,7 @@ function setActiveNav() {
 // ---- Shared: Sidebar HTML (injected by each page) ----
 function renderSidebar(activePage) {
     const pages = [
-        { key: 'pos',        icon: '🏪', label: 'Point of Sale',      file: 'pos.html' },
+        { key: 'pos',        icon: '🏪', label: 'Point of Sale',       file: 'index.html' },
         { key: 'dashboard',  icon: '📊', label: 'Dashboard',           file: 'dashboard.html' },
         { key: 'inventory',  icon: '📦', label: 'Inventory',           file: 'inventory.html' },
         { key: 'reports',    icon: '📝', label: 'Reports',             file: 'reports.html' },
