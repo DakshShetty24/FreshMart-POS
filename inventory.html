@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshMart POS — Inventory</title>
+
+<link rel="stylesheet" href="shared.css">
+
+<style>
+    .inventory-content {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 72px);
+    }
+
+    .inventory-table-container {
+        flex: 1;
+        overflow: auto;
+        padding: 24px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+    <div id="sidebarContainer"></div>
+
+    <div class="main-content">
+        <div id="headerContainer"></div>
+
+        <div class="inventory-content">
+
+            <!-- Header -->
+            <div class="inventory-header">
+    <div>
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;">Inventory Management</h2>
+        <p style="font-size:13px;color:var(--gray-600);margin:0;">
+            Manage your product stock and pricing
+        </p>
+    </div>
+
+    <div class="inventory-actions">
+        <button class="btn btn-secondary" onclick="exportInventory()">📥 Export</button>
+        <button class="btn btn-primary" onclick="addNewProduct()">➕ Add Product</button>
+    </div>
+</div>
+
+            <!-- Table -->
+            <div class="inventory-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>PRODUCT ID</th>
+                            <th>PRODUCT NAME</th>
+                            <th>CATEGORY</th>
+                            <th>PRICE</th>
+                            <th>STOCK</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="shared.js"></script>
+
+<script>
+    // Setup
+    sidebarContainer.innerHTML = renderSidebar('inventory');
+    headerContainer.innerHTML  = renderHeader('Inventory Management');
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    const tableBody = document.getElementById('inventoryTableBody');
+
+    function renderInventoryTable() {
+        tableBody.innerHTML = products.map(p => {
+
+            let status = { cls: 'badge-success', text: 'In Stock' };
+
+            if (p.stock < 10) {
+                status = { cls: 'badge-danger', text: 'Critical' };
+            } else if (p.stock < 20) {
+                status = { cls: 'badge-warning', text: 'Low Stock' };
+            }
+
+            return `
+            <tr>
+                <td><strong>#${p.id.toString().padStart(4,'0')}</strong></td>
+
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="icon-box">${p.icon}</div>
+                        <strong>${p.name}</strong>
+                    </div>
+                </td>
+
+                <td>${p.category}</td>
+
+                <td><strong>₹${p.price}</strong></td>
+
+                <td><strong>${p.stock}</strong></td>
+
+                <td>
+                    <span class="badge ${status.cls}">
+                        ${status.text}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="table-actions">
+                        <button onclick="editProduct(${p.id})">✏️</button>
+                        <button onclick="deleteProduct(${p.id})">🗑️</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Actions
+    function addNewProduct() {
+        alert('Add New Product\n\nThis would open a form.');
+    }
+
+    function editProduct(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+
+        alert(`Edit Product: ${p.name}\n\nThis would open edit form.`);
+    }
+
+    function deleteProduct(id) {
+        if (!confirm('Are you sure you want to delete this product?')) return;
+
+        const index = products.findIndex(p => p.id === id);
+
+        if (index > -1) {
+            products.splice(index, 1);
+            renderInventoryTable();
+            alert('Product deleted successfully!');
+        }
+    }
+
+    function exportInventory() {
+        alert('Export Inventory\n\nThis would export to CSV/Excel.');
+    }
+
+    // Init
+    renderInventoryTable();
+
+</script>
+
+</body>
+</html>

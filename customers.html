@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart POS — Customers</title>
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .customers-content { display: flex; flex-direction: column; height: calc(100vh - 72px); }
+        .inventory-table-container { flex: 1; overflow: auto; padding: 24px; }
+        .search-box { position: relative; }
+        .search-box input { padding: 10px 16px 10px 44px; border: 2px solid var(--gray-200); border-radius: 8px; width: 100%; font-size: 14px; }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <div id="headerContainer"></div>
+        <div class="customers-content">
+            <div class="inventory-header">
+                <div>
+                    <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;">Customer Management</h2>
+                    <p style="font-size:13px;color:var(--gray-600);margin:0;">View and manage customer information</p>
+                </div>
+                <div class="inventory-actions">
+                    <div class="search-box" style="width:300px;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search customers..." id="customerSearch" oninput="filterCustomers(this.value)">
+                    </div>
+                    <button class="btn btn-primary" onclick="addNewCustomer()">➕ Add Customer</button>
+                </div>
+            </div>
+            <div class="inventory-table-container" id="customersContainer"></div>
+        </div>
+    </div>
+</div>
+<script src="shared.js"></script>
+<script>
+    document.getElementById('sidebarContainer').innerHTML = renderSidebar('customers');
+    document.getElementById('headerContainer').innerHTML  = renderHeader('Customer Management');
+    updateDateTime(); setInterval(updateDateTime, 1000);
+
+    let allCustomers = [];
+
+    function loadCustomers() {
+        allCustomers = JSON.parse(localStorage.getItem('customers') || '[]');
+        if (allCustomers.length === 0) {
+            allCustomers = [
+                { id: 1, name: 'Rajesh Kumar',  phone: '+91 98765 43210', email: 'rajesh@email.com', purchases: 24, totalSpent: 12500 },
+                { id: 2, name: 'Priya Sharma',  phone: '+91 98765 43211', email: 'priya@email.com',  purchases: 18, totalSpent: 9800  },
+                { id: 3, name: 'Amit Patel',    phone: '+91 98765 43212', email: 'amit@email.com',   purchases: 31, totalSpent: 15600 },
+                { id: 4, name: 'Sneha Gupta',   phone: '+91 98765 43213', email: 'sneha@email.com',  purchases: 12, totalSpent: 6400  },
+                { id: 5, name: 'Vikram Singh',  phone: '+91 98765 43214', email: 'vikram@email.com', purchases: 27, totalSpent: 14200 }
+            ];
+            localStorage.setItem('customers', JSON.stringify(allCustomers));
+        }
+    }
+
+    function renderCustomers(list) {
+        document.getElementById('customersContainer').innerHTML = list.map(c => {
+            const initials = c.name.split(' ').map(n => n[0]).join('');
+            return `
+                <div class="customer-card">
+                    <div class="customer-avatar">${initials}</div>
+                    <div class="customer-info">
+                        <div class="customer-name">${c.name}</div>
+                        <div class="customer-details">📞 ${c.phone} • 📧 ${c.email}</div>
+                    </div>
+                    <div class="customer-stats">
+                        <div>
+                            <div class="customer-stat-value">${c.purchases}</div>
+                            <div class="customer-stat-label">Purchases</div>
+                        </div>
+                        <div>
+                            <div class="customer-stat-value">₹${c.totalSpent.toLocaleString('en-IN')}</div>
+                            <div class="customer-stat-label">Total Spent</div>
+                        </div>
+                    </div>
+                    <div class="table-actions">
+                        <button class="icon-btn" onclick="viewCustomer(${c.id})" title="View">👁️</button>
+                        <button class="icon-btn" onclick="editCustomer(${c.id})" title="Edit">✏️</button>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function filterCustomers(term) {
+        const filtered = allCustomers.filter(c =>
+            c.name.toLowerCase().includes(term.toLowerCase()) ||
+            c.phone.includes(term) ||
+            c.email.toLowerCase().includes(term.toLowerCase())
+        );
+        renderCustomers(filtered);
+    }
+
+    function addNewCustomer() { alert('Add New Customer\n\nIn a production system, this would open a form to register a new customer.'); }
+    function viewCustomer(id) {
+        const c = allCustomers.find(c => c.id === id);
+        if (c) alert(`Customer Details\n\nName: ${c.name}\nPhone: ${c.phone}\nEmail: ${c.email}\nPurchases: ${c.purchases}\nTotal Spent: ₹${c.totalSpent}`);
+    }
+    function editCustomer(id) { alert('Edit Customer\n\nIn a production system, this would open a form to edit customer details.'); }
+
+    loadCustomers();
+    renderCustomers(allCustomers);
+</script>
+</body>
+</html>

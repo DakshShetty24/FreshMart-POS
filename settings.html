@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart POS — Settings</title>
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .settings-content { padding: 24px; overflow-y: auto; height: calc(100vh - 72px); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <div id="headerContainer"></div>
+        <div class="settings-content">
+            <h2 style="font-size:24px;font-weight:700;margin-bottom:20px;">Settings</h2>
+
+            <!-- Store Info -->
+            <div class="settings-section">
+                <div class="settings-title">Store Information</div>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Store Name</label>
+                        <input type="text" class="filter-input" value="FreshMart Grocery">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Store Address</label>
+                        <input type="text" class="filter-input" value="123 Main Street, Mumbai">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Phone Number</label>
+                        <input type="tel" class="filter-input" value="+91 98765 43210">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Email</label>
+                        <input type="email" class="filter-input" value="info@freshmart.com">
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:12px;">💾 Save Changes</button>
+            </div>
+
+            <!-- Tax & Billing -->
+            <div class="settings-section">
+                <div class="settings-title">Tax & Billing</div>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">GST Number</label>
+                        <input type="text" class="filter-input" value="27XXXXX1234X1ZX">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Tax Rate (%)</label>
+                        <input type="number" class="filter-input" value="5" step="0.01">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Currency</label>
+                        <select class="filter-input">
+                            <option>INR - Indian Rupee (₹)</option>
+                            <option>USD - US Dollar ($)</option>
+                            <option>EUR - Euro (€)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:12px;">💾 Save Changes</button>
+            </div>
+
+            <!-- System Preferences -->
+            <div class="settings-section">
+                <div class="settings-title">System Preferences</div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Auto Print Receipt</h4>
+                        <p>Automatically print receipt after each transaction</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Low Stock Alerts</h4>
+                        <p>Receive notifications when products are running low</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Sound Effects</h4>
+                        <p>Play sound when scanning products</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Email Receipts</h4>
+                        <p>Send digital receipts to customers via email</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+            </div>
+
+            <!-- Backup & Data -->
+            <div class="settings-section">
+                <div class="settings-title">Backup & Data</div>
+                <div style="display:flex;gap:12px;">
+                    <button class="btn btn-secondary">📥 Export Data</button>
+                    <button class="btn btn-secondary">📤 Import Data</button>
+                    <button class="btn btn-secondary">🔄 Backup Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="shared.js"></script>
+<script>
+    document.getElementById('sidebarContainer').innerHTML = renderSidebar('settings');
+    document.getElementById('headerContainer').innerHTML  = renderHeader('Settings');
+    updateDateTime(); setInterval(updateDateTime, 1000);
+
+    function toggleSetting(el) { el.classList.toggle('active'); }
+</script>
+</body>
+</html>

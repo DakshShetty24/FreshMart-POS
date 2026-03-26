@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart POS — Reports</title>
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .reports-content { padding: 24px; overflow-y: auto; height: calc(100vh - 72px); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <div id="headerContainer"></div>
+        <div class="reports-content">
+            <h2 style="font-size:24px;font-weight:700;margin-bottom:20px;">Sales Reports</h2>
+
+            <!-- Filters -->
+            <div class="report-filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Start Date</label>
+                        <input type="date" class="filter-input" id="startDate">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">End Date</label>
+                        <input type="date" class="filter-input" id="endDate">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Report Type</label>
+                        <select class="filter-input">
+                            <option>Sales Summary</option>
+                            <option>Product Performance</option>
+                            <option>Payment Methods</option>
+                            <option>Hourly Sales</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">&nbsp;</label>
+                        <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(16,185,129,0.1);color:var(--success);margin-bottom:12px;">💵</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="totalRevenue">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(37,99,235,0.1);color:var(--primary);margin-bottom:12px;">📦</div>
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--warning);margin-bottom:12px;">📊</div>
+                    <div class="stat-label">Average Order Value</div>
+                    <div class="stat-value" id="avgOrderValue">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;margin-bottom:12px;">🎯</div>
+                    <div class="stat-label">Top Product</div>
+                    <div class="stat-value" style="font-size:18px;" id="topProduct">-</div>
+                </div>
+            </div>
+
+            <!-- Report Table -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Detailed Sales Report</div>
+                    <button class="btn-secondary" style="padding:8px 16px;font-size:13px;">📥 Download PDF</button>
+                </div>
+                <div id="reportTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="shared.js"></script>
+<script>
+    document.getElementById('sidebarContainer').innerHTML = renderSidebar('reports');
+    document.getElementById('headerContainer').innerHTML  = renderHeader('Sales Reports');
+    updateDateTime(); setInterval(updateDateTime, 1000);
+
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const weekAgo = new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0];
+    document.getElementById('startDate').value = weekAgo;
+    document.getElementById('endDate').value   = today;
+
+    function updateReports() {
+        const txns = JSON.parse(localStorage.getItem('transactions') || '[]');
+        const totalRevenue = txns.reduce((s, t) => s + t.total, 0);
+        const totalOrders  = txns.length;
+        const avgOrder     = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+        document.getElementById('totalRevenue').textContent  = '₹' + totalRevenue.toFixed(2);
+        document.getElementById('totalOrders').textContent   = totalOrders;
+        document.getElementById('avgOrderValue').textContent = '₹' + avgOrder.toFixed(2);
+
+        const productSales = {};
+        txns.forEach(t => t.items.forEach(i => { productSales[i.name] = (productSales[i.name] || 0) + (i.price * i.quantity); }));
+        const top = Object.entries(productSales).sort((a,b) => b[1]-a[1])[0];
+        document.getElementById('topProduct').textContent = top ? top[0] : '-';
+
+        const html = txns.length > 0 ? `
+            <div class="data-table">
+                <table>
+                    <thead><tr><th>Invoice #</th><th>Date & Time</th><th>Items</th><th>Payment</th><th>Subtotal</th><th>Tax</th><th>Total</th></tr></thead>
+                    <tbody>
+                        ${txns.slice(-20).reverse().map(t => `
+                            <tr>
+                                <td style="font-weight:600;">#${t.invoice.toString().padStart(6,'0')}</td>
+                                <td>${new Date(t.date).toLocaleString('en-IN')}</td>
+                                <td>${t.items.length} items</td>
+                                <td><span class="badge badge-success">${t.paymentMethod.toUpperCase()}</span></td>
+                                <td>₹${t.subtotal.toFixed(2)}</td>
+                                <td>₹${t.tax.toFixed(2)}</td>
+                                <td style="font-weight:700;color:var(--primary);">₹${t.total.toFixed(2)}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>` : '<div style="text-align:center;padding:40px;color:var(--gray-600);">No transaction data available</div>';
+        document.getElementById('reportTable').innerHTML = html;
+    }
+
+    function generateReport() { alert('Generating report with selected filters...'); updateReports(); }
+    updateReports();
+</script>
+</body>
+</html>

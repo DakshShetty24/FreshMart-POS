@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshMart POS — Dashboard</title>
+
+<link rel="stylesheet" href="shared.css">
+
+<style>
+    .dashboard-content {
+        padding: 24px;
+        overflow-y: auto;
+        height: calc(100vh - 72px);
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+    <div id="sidebarContainer"></div>
+
+    <div class="main-content">
+        <div id="headerContainer"></div>
+
+        <div class="dashboard-content">
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                           <div class="stat-value" id="todaySales">₹0</div>
+                            <div class="stat-label">Today's Sales</div>
+                            <div class="stat-change positive">↑ 12.5% from yesterday</div>
+                        </div>
+                        <div class="stat-icon" style="background:rgba(16,185,129,0.1);color:var(--success);">💰</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                           <div class="stat-value" id="todayOrders">0</div>
+                            <div class="stat-label">Today's Orders</div>
+                            <div class="stat-change positive">↑ 8.3% from yesterday</div>
+                        </div>
+                        <div class="stat-icon" style="background:rgba(37,99,235,0.1);color:var(--primary);">🛒</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="lowStockItems">0</div>
+                            <div class="stat-label">Low Stock Items</div>
+                            <div class="stat-change negative">⚠️ Requires attention</div>
+                        </div>
+                        <div class="stat-icon" style="background:rgba(245,158,11,0.1);color:var(--warning);">📦</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="totalCustomers">0</div>
+                            <div class="stat-label">Total Customers</div>
+                            <div class="stat-change positive">↑ 15.2% this month</div>
+                        </div>
+                        <div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">👥</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="dashboard-row">
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Sales Overview</div>
+                        <div class="chart-filter">
+                            <button class="filter-btn active">7 Days</button>
+                            <button class="filter-btn">30 Days</button>
+                            <button class="filter-btn">12 Months</button>
+                        </div>
+                    </div>
+                    <div style="text-align:center;padding:60px 0;color:var(--gray-600);">
+                        <div style="font-size:48px;margin-bottom:12px;">📈</div>
+                        <div>Sales chart visualization would appear here</div>
+                        <div style="font-size:12px;margin-top:8px;">Connect charting library for live data</div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Top Products</div>
+                    </div>
+                    <div id="topProducts"></div>
+                </div>
+
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Recent Transactions</div>
+                    <button class="btn-secondary" style="padding:8px 16px;font-size:13px;" onclick="location.href='reports.html'">View All</button>
+                </div>
+                <div id="recentTransactions"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="shared.js"></script>
+
+<script>
+    // Setup
+    sidebarContainer.innerHTML = renderSidebar('dashboard');
+    headerContainer.innerHTML  = renderHeader('Dashboard');
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    function updateDashboard() {
+        const txns = JSON.parse(localStorage.getItem('transactions')) || [];
+        const customers = JSON.parse(localStorage.getItem('customers')) || [];
+
+        const today = new Date().toDateString();
+
+        const todayTxns = txns.filter(t =>
+            new Date(t.date).toDateString() === today
+        );
+
+        const todaySales = todayTxns.reduce((sum, t) => sum + t.total, 0);
+
+        // Stats
+        todaySalesEl.textContent = '₹' + todaySales.toFixed(2);
+        todayOrders.textContent = todayTxns.length;
+        lowStockItems.textContent = products.filter(p => p.stock < 20).length;
+        totalCustomers.textContent = customers.length;
+
+        // Top Products
+        const productSales = {};
+
+        txns.forEach(t =>
+            t.items.forEach(i => {
+                productSales[i.name] = (productSales[i.name] || 0) + i.quantity;
+            })
+        );
+
+        topProducts.innerHTML = Object.entries(productSales)
+            .sort((a,b) => b[1] - a[1])
+            .slice(0,5)
+            .map((p, i) => `
+                <div class="list-row">
+                    <div>
+                        <strong>${i+1}. ${p[0]}</strong><br>
+                        <small>${p[1]} units sold</small>
+                    </div>
+                    🔥
+                </div>
+            `).join('') 
+            || '<div style="text-align:center;padding:20px;">No sales data available</div>';
+
+        // Recent Transactions
+        recentTransactions.innerHTML = txns.slice(-5).reverse().map(t => `
+            <div class="list-row">
+                <div>
+                    <strong>Invoice #${t.invoice.toString().padStart(6,'0')}</strong><br>
+                    <small>${new Date(t.date).toLocaleString('en-IN')}</small>
+                </div>
+                <div>
+                    ₹${t.total.toFixed(2)}<br>
+                    <small>${t.paymentMethod}</small>
+                </div>
+            </div>
+        `).join('') 
+        || '<div style="text-align:center;padding:20px;">No transactions yet</div>';
+    }
+
+    // Fix for cleaner ID access
+    const todaySalesEl = document.getElementById('todaySales');
+    const todayOrders = document.getElementById('todayOrders');
+    const lowStockItems = document.getElementById('lowStockItems');
+    const totalCustomers = document.getElementById('totalCustomers');
+    const topProducts = document.getElementById('topProducts');
+    const recentTransactions = document.getElementById('recentTransactions');
+
+    updateDashboard();
+</script>
+
+</body>
+</html>
